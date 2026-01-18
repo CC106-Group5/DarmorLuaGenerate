@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Key Generator - Final Step</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+            padding: 40px;
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .icon {
+            font-size: 70px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #4caf50;
+            margin-bottom: 15px;
+            font-size: 32px;
+        }
+
+        .step-badge {
+            background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-bottom: 25px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        p {
+            color: #666;
+            margin-bottom: 25px;
+            line-height: 1.8;
+            font-size: 16px;
+        }
+
+        .cooldown-warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            text-align: left;
+            display: none;
+        }
+
+        .cooldown-warning.show {
+            display: block;
+        }
+
+        .cooldown-warning p {
+            margin: 0;
+            color: #856404;
+            font-size: 14px;
+        }
+
+        .timer {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ffc107;
+            margin-top: 10px;
+        }
+
+        button {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(76, 175, 80, 0.5);
+        }
+
+        button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .key-container {
+            display: none;
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+            border-radius: 12px;
+            animation: slideIn 0.5s ease;
+        }
+
+        .key-container.show {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .key-label {
+            color: white;
+            font-size: 14px;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .key-display {
+            background: white;
+            padding: 18px;
+            border-radius: 10px;
+            word-break: break-all;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+
+        .copy-btn {
+            padding: 12px 24px;
+            background: white;
+            color: #4caf50;
+            border: 2px solid white;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: transparent;
+            color: white;
+        }
+
+        .footer {
+            margin-top: 25px;
+            font-size: 12px;
+            color: #999;
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            position: absolute;
+            animation: fall 3s linear;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .owner-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .owner-modal.show {
+            display: flex;
+        }
+
+        .owner-modal-content {
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .owner-modal h2 {
+            color: #ff9800;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .owner-modal input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-bottom: 20px;
+            transition: border-color 0.3s;
+        }
+
+        .owner-modal input:focus {
+            outline: none;
+            border-color: #ff9800;
+        }
+
+        .owner-modal-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .owner-modal button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .owner-submit {
+            background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+            color: white;
+        }
+
+        .owner-cancel {
+            background: #e0e0e0;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="icon">✨</div>
+        <div class="step-badge">Final Step - Key Generator</div>
+        <h1>Generate Your Key</h1>
+        <p>Click the button below to generate your unique key. You can generate one key every 12 hours.</p>
+        
+        <div class="cooldown-warning" id="cooldownWarning">
+            <p><strong>⏰ Cooldown Active</strong></p>
+            <p>You've already generated a key. Please wait before generating another one.</p>
+            <div class="timer" id="timer"></div>
+        </div>
+        
+        <button id="generateBtn" onclick="generateKey()">🔑 Generate Key</button>
+        
+        <button style="margin-top: 15px; background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);" onclick="showOwnerPrompt()">👑 Owner Generator</button>
+
+        <div class="key-container" id="keyContainer">
+            <div class="key-label">✅ Your Generated Key:</div>
+            <div class="key-display" id="keyDisplay"></div>
+            <button class="copy-btn" onclick="copyKey()">📋 Copy Key</button>
+        </div>
+        
+        <div class="footer">Secure Key Generator • 12 Hour Cooldown</div>
+    </div>
+
+    <!-- Owner Modal -->
+    <div class="owner-modal" id="ownerModal">
+        <div class="owner-modal-content">
+            <h2>👑 Owner Access</h2>
+            <p style="color: #666; margin-bottom: 20px; font-size: 14px;">Enter the owner password to generate a key</p>
+            <input type="password" id="ownerPassword" placeholder="Enter password..." onkeypress="handleOwnerEnter(event)">
+            <div class="owner-modal-buttons">
+                <button class="owner-cancel" onclick="closeOwnerModal()">Cancel</button>
+                <button class="owner-submit" onclick="verifyOwnerPassword()">Generate</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const validKeys = [
+            "key_IErpTIjCPznmsx7Xv245wvNCV6gp921vVL5ciHjtoWuW4xBk",
+            "key_pCkROFJRKL5Dbfm7Ot6uso0Vr78EGIF5rLrSfH1w86amBklx",
+            "key_uzsoM2HnHqCjpgAJQCkVft9c66r7VeVeuehPJTAeW0l5WMZO",
+            "key_WJ8lR0pWiyikstiWKJLo2urywP2RN58d4mwfhCygoSfQatoA",
+            "key_QRRQO0N8pqP1Y5qeBTu16qNnoElzwlKuubN6yj24ybi7BfRe",
+            "key_RRLhfkuygbXeocizteUZkLBOYPZ2jH5wksUqWoP7sTkS90MK",
+            "key_cgp4Y1xEKQdRb4KpbQx4VH8iVGHxVapcOg0NM4eXbEWoOTBp",
+            "key_U1JYcWacZmxkTmMxwaYRwC5Do86QojA2xPTNQ3B6TYQaMcDy",
+            "key_oPOly4FYJCWRtVAimAK7aJladAWjKQTB6oosYC0echRHobLg",
+            "key_KZmx2NDnvDgEeUTF8Tr4gBAytALdtEhJ653vaS4TOl1Mkb2K",
+            "key_2wJmpCC9tEEFMgL5Qf7PJ9ogDtW0QK04X82G8UsF1nn7EuCy",
+            "key_DL8q5SRaRfvtESDObhNzoffJ6PppiQJ3g5LUl0JPyUJqKrC0",
+            "key_IDQfppHcbPKBnIKON5fgAgCWyAV5CkWadfqLp3ZycAnuiEo5",
+            "key_CSrclzhdfJM5YEnflpcYRNmwbtgffHHydZcuLESxpuSGXxOP",
+            "key_rdRpq7JOOhDCIV8NL6xBpDszE3gSc86Ov4xxU4tL4crw3k8h",
+            "key_bGBI7RYGo1X9FkywwP2p0AnD8grWib9ndKJujep6Or41WbC0",
+            "key_Ea7lIqnq62XXGabtJjhCw41rEn5d9zeBAApWvVtvqlTvz3wD",
+            "key_oYSYmENjfuejYdegX9qBkEoMoafGUh1NZh4jpqrdAlR7jf34",
+            "key_4CZJ9T4adU7Pfwclav7UwXpH2tYQfoHJiLCCTDjkXvwSgBfV",
+            "key_V2R41ZusUMTngVHSAag6KQ9nSp9x46XtHNNYtzqlK6lTwOo8",
+            "key_Dx3ye2SacgybGe56TmEj7U9gtODoNuqHuhNzMQtwZPtPaSvV",
+            "key_gGjnsap0fivSi6B7HDActi5LXh35xs9IzTDzCdf1aiUh9VXb",
+            "key_MJqwOCgd5uDMEDmtI81nTIqUKjWFTomgBKFRy3oDENu9doYL",
+            "key_CLmX578uGFVgGZ0oZLWezlLPhkbcijNpbswhkpDN7DJBsbJT",
+            "key_vNfB9K6TNJ4kmIOSDK81oaGr6SNvl0VgHdhGh6taHzKQrlxy",
+            "key_j1IYynWi3qor558rLvi563Zeod03n3I7J40ELAHOll7TpEyJ",
+            "key_uEVmvdQtwgK5KzzLNgl6IyoYu5jrzYrL0Am3QHOsQoCtcqXh",
+            "key_xlkmekua36TfGfzlSxDJqSaqf0emgkv72PsilbbCqQamuAP8",
+            "key_S54w8NS59adguAdSSUCDLuKJ2qhtaf0mPMX4KrBgSFHMirlb",
+            "key_B7zKhCoQtpD3S3pdCIowyokOqeGt486bwh7tjhTdragzU6lR",
+            "key_JucexgaXDbFw2Cqngdp1jmQfxHjJHKtNqH4iH9nvNqKmg3oi",
+            "key_KW9DXj3icZQn5gCsyqFN8iHEecdZDZYRANVMzDnjutX1zxTY",
+            "key_icJmij5P9coXQoU92jVcjYNi6aEJGSMKHFpOFgKiygJDT7f3",
+            "key_SoVaZN21ceIdTU4Ih14v20voovjcX9Rb7xtbKe3vfJcrLrPC",
+            "key_x2IVmqMsJuqGUbHIFVuTkdwr1a3R53y1bRAQ20rzrOBTjNGN",
+            "key_opiudccV15HMACSmYnpY4pDaBd6mpSnhXLJzDQLEy2RwNccj",
+            "key_yMd3mA2wUU4vfTeKCmuZPm5k1DB0ezzRUnl3OaUXe5jC6SFR",
+            "key_TcYIzSfZES59lHQbta98mfowstZyiNdcycV3rrXgGpuXOpcY",
+            "key_jDss3LqSRObic9w0l78DDzjVB25Q5Fit5XBjHwM2hC6qQzvw",
+            "key_5VJZdSEvy30heiBaw41XB7jBgBMv3y3ym9dwq8klRhWwIJ5z",
+            "key_zLAVctb111bu10MV7mgRGUkk7Qf4PPQ8kg2p2gxrq9cPJcvx",
+            "key_3MXb7Hnq5APBLZF37FYDg9TgiUvixtkEJTyh5aoCym5tkHor",
+            "key_fJ4U3ZWYMTcZ40JAS7LT3vTrg0mIkbGE7BytuQXHad2041uk",
+            "key_5ageEmM4bvYVbuz7jNgPDCbaebrEyJQjd5snljSTDbdgpQXb",
+            "key_FtFkFJyrCazlKTwnIWz1jar6rLm8sDc1af96jFlVMya942FB",
+            "key_rr0AZapapzbIHXs7yASo8uxUcetBUvREVsajqFclfEmRgJf9",
+            "key_hMGiyRY2Q5mMu1y0IKcj72deF8ipCb2myKgxUWtg90hWFizc",
+            "key_raI1EaVjeMTWJw3tEN9HEXfED3KPVpkDsP90TgKgc51XDaiB",
+            "key_ucIp2yK8YiKsxVTNDkt86OaL8DuikYwxLa45kfOVcLZltlmx",
+            "key_aHVsBJrYvjrGbxlGLhCPVwkUxhQWgHPUuuLxoxoAGJLF2eiO",
+            "key_1RPvo8P3L7AmuCPD05vrzqCrhm1bfTFZQSk7BUFgeBEZYxfo",
+            "key_bhSbNKnbbCQrGyZmIySUx4Wy2x3rE4q0FBOohgfkHiXGbBw2",
+            "key_CeeU9TdKFBd53ZlbGkIEGFoizzIzOE82ZBqn4aJRbVxMxWuf",
+            "key_4afTPO0savJuJIltgyAEAkbs9N3xWieI93jUjao3INsxk0M1",
+            "key_EDOr0TiRaqGrJj7Akt4nhbMKQIuOvPf63S3UaOy6cdymlQ35",
+            "key_sYAtMUgXMSdz3JPieElbp8LlmxL4mHg7C3Xk1G9BS6DgwrQq",
+            "key_amAhER8Zb7RqjIimGJrhaeoEslFGrO9u2oVEFEbhr3wmCbL7",
+            "key_zowdMdphIf2ceLFMYFnVje4buKAtVaebgua2QqIGOJqPaARG",
+            "key_8hiW92rYHTRPQ1mDo6lPGePtev10skH1sCcssKWYe6eu4mge",
+            "key_Kd48Xp847NYs70GTFWAf6DoedS8bbuFGcgUzpwSCe9MZFgFg",
+            "key_cdrl3ExiG2ZItDvedw8cFWc7u7QVIT8qahhNfNUwPPeQxzEG",
+            "key_2nd6otVa2LTJWOYbQwGXa45ORiHoJVB4epG8wwNwLYOocZyb",
+            "key_criu8Bl0RjMfCAcDl4dAeqMu9cNcm3bQhvHTzxqFHuRAgx5M",
+            "key_46MLIQABf5pAQ5ECmE6phdT3ebWKXzky2Y5jvet4BkJV9AMA",
+            "key_XAh2KbDzillQy6ZmfVFuoLyYSmT1bWjUglzI74cbqUKpRBL6",
+            "key_t0Cl8PHNeWQMbtzqOHFb5Gs3XE1OcDit50WGjPdf9Dki7pX7",
+            "key_SXSfDXo8fwrLObebGwuQbJP2RN7y3z3pVcd4DDSqz5fjAuxV",
+            "key_qtsILPbegtxLJmkKvKN3gvJqVzuO1xm4fqFZ66UW9EmefDvs",
+            "key_70r6Nr7rjvGlVPeCnhG0LqGjtUG8wlrjkWRtOq9zzxxzckGc",
+            "key_ycCjukYPfKlGTLWy5j4hMNk3bOVhip4dgHZaZHCPJO8aNjgw",
+            "key_QWdh8KQNBsuhtesou7FyFGJbjIcoudil8gHwyIOA6dF8hWSh",
+            "key_huLbAUeoRju4mH9MTK9bUjea1ChZsvwDH48RafYcBqdP4gBk",
+            "key_4xIafSATmHNm0Ydi6BQi8LVZzgy6d36xldhHEbViB5dwhzJm",
+            "key_bh6uwCfCZjf6D1XdMvfbz0u3GfyBeme1YMTGY1RIXAVm9djV",
+            "key_ZqFgdn2GUQXrahQoRdx0y2BS8MeGjDQoxPfEXT7Y7y3pQoep",
+            "key_PQ28hKdQGgMoDMU0RNC8gLcIROYPE1ov1WaoV9c55o7fQe0g",
+            "key_P78gmHeOsxHz86k0c9nvAjlGkEGYgp397ubFn2eIyZl2SIYU",
+            "key_WY5vIKvaYisHmQfOaYFgIpICAaferlcwit4X549tZZ03iuJV",
+            "key_jGF4qr3zRsj53nUsRzds7cRU3K75LYF36OJjviZ2jy1Ypj9o",
+            "key_nxlxG5T4uZgzrU4Ojz1C5pphXGUlBgqmk6vfmiOECraALdV6",
+            "key_ndt319GB0i8ssR6fkuuRfzVdCUbyXKJFgTt6jvWQtH2Qx1So",
+            "key_jjVx08EGkiViVDoaf57czRtrvZjJlqRowe3FCvcbzJyZp4aJ",
+            "key_3ChgV3xnZXqHgJUK6wPEvazeBHyKy801L3v7hcQKZiKCydIH",
+            "key_18JBehuTaRCxDRvaoQssXGHAWDTZGddzeiQgjKUB7DLDjH3s",
+            "key_e1EKhKkCcPmpx2i4nNe7aRgg7VBwaFb3gNGasGeMtNyL9pPk",
+            "key_zuJwlapdaVQmdB6abd3SihyQfwtbFSKssZY4GKb29bmQKuur",
+            "key_rtIn9VaUWVYrhF4XiuHCZn2nLm7002Ixow3ipdRL7eRsWAeI",
+            "key_g7II0ZWgPhjwFYBCKSchsW6AXUvMbdBwMhmHbvodzhvxCxBr",
+            "key_ncEb8psMxrkGY7fXbh2Eq7b66rihzUoh3MsV00v0LdMWtiWF",
+            "key_Y7HnBIWHoQSndfzSI6ObU3aTiGEs7ihmoNtP4nabHpymhKPB",
+            "key_BnX5QdvD8iPygRdfdqoPbPR2HFjzRgZgC3ad6q8i0D2ihhjW",
+            "key_T5fa3yXNdiIM8rqNCBV0EmPLJdKgzURQbdweF1C4d4trVRYr",
+            "key_g2z3RopgKSvgAgmIqsdv3q4DUXbKUW4wQPFOZa4tTKs0B6WO",
+            "key_FaymWLOnTXSskLr23ugONDelA834tFNDxZCoh2rxNY5Uc0B6",
+            "key_QiDnu738DS7JwpwDJJioFnUhJlSOb2Rnep3mCqLEnzE9brGo",
+            "key_FpeVt2rzdiYNvrdmaIvVmsJLQOHxKnOVxN4bdSh2wNUOmKYC",
+            "key_XZNXIj01dteBnqt6JLKh1BvCbZddpGZocJfF5nOQVn53yrqV",
+            "key_08APAmLlf9U2PRXRiFT3WKleQWbkSo6Le8vcpWgPSWs0sbZf"
+        ];
+
+        const COOLDOWN_HOURS = 12;
+        const COOLDOWN_MS = COOLDOWN_HOURS * 60 * 60 * 1000;
+
+        function checkCooldown() {
+            const lastGenTime = parseInt(localStorage.getItem('lastKeyGenTime') || '0');
+            const now = Date.now();
+            const timePassed = now - lastGenTime;
+
+            if (timePassed < COOLDOWN_MS) {
+                const timeLeft = COOLDOWN_MS - timePassed;
+                showCooldown(timeLeft);
+                return false;
+            }
+            return true;
+        }
+
+        function showCooldown(timeLeft) {
+            document.getElementById('generateBtn').disabled = true;
+            document.getElementById('cooldownWarning').classList.add('show');
+            updateTimer(timeLeft);
+        }
+
+        function updateTimer(timeLeft) {
+            const hours = Math.floor(timeLeft / (1000 * 60 * 60));
+            const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+
+            document.getElementById('timer').textContent = 
+                `${hours}h ${minutes}m ${seconds}s`;
+
+            if (timeLeft > 0) {
+                setTimeout(() => updateTimer(timeLeft - 1000), 1000);
+            } else {
+                location.reload();
+            }
+        }
+
+        function generateKey() {
+            if (!checkCooldown()) return;
+
+            const randomKey = validKeys[Math.floor(Math.random() * validKeys.length)];
+            document.getElementById('keyDisplay').textContent = randomKey;
+            document.getElementById('keyContainer').classList.add('show');
+            document.getElementById('generateBtn').style.display = 'none';
+
+            localStorage.setItem('lastKeyGenTime', Date.now().toString());
+            createConfetti();
+        }
+
+        function copyKey() {
+            const keyText = document.getElementById('keyDisplay').textContent;
+            navigator.clipboard.writeText(keyText).then(() => {
+                const btn = event.target;
+                const originalText = btn.textContent;
+                btn.textContent = '✓ Copied!';
+                btn.style.background = 'transparent';
+                btn.style.color = 'white';
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.style.background = 'white';
+                    btn.style.color = '#4caf50';
+                }, 2000);
+            });
+        }
+
+        function createConfetti() {
+            const colors = ['#4caf50', '#45a049', '#ffc107', '#667eea', '#f44336'];
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDelay = Math.random() * 2 + 's';
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 30);
+            }
+        }
+
+        // Check cooldown on page load
+        window.onload = checkCooldown;
+
+        function showOwnerPrompt() {
+            document.getElementById('ownerModal').classList.add('show');
+            document.getElementById('ownerPassword').focus();
+        }
+
+        function closeOwnerModal() {
+            document.getElementById('ownerModal').classList.remove('show');
+            document.getElementById('ownerPassword').value = '';
+        }
+
+        function handleOwnerEnter(event) {
+            if (event.key === 'Enter') {
+                verifyOwnerPassword();
+            }
+        }
+
+        function verifyOwnerPassword() {
+            const password = document.getElementById('ownerPassword').value;
+            
+            if (password === 'OwnerGen') {
+                closeOwnerModal();
+                ownerGenerate();
+            } else {
+                alert('❌ Incorrect password!');
+                document.getElementById('ownerPassword').value = '';
+                document.getElementById('ownerPassword').focus();
+            }
+        }
+
+        function ownerGenerate() {
+            const randomKey = validKeys[Math.floor(Math.random() * validKeys.length)];
+            document.getElementById('keyDisplay').textContent = randomKey;
+            document.getElementById('keyContainer').classList.add('show');
+            document.getElementById('generateBtn').style.display = 'none';
+            document.getElementById('cooldownWarning').classList.remove('show');
+            createConfetti();
+            
+            // Show owner badge
+            const ownerBadge = document.createElement('div');
+            ownerBadge.style.cssText = 'background: #ff9800; color: white; padding: 8px 16px; border-radius: 20px; margin: 15px auto; display: inline-block; font-size: 12px; font-weight: 600;';
+            ownerBadge.textContent = '👑 Owner Generated';
+            document.getElementById('keyContainer').insertBefore(ownerBadge, document.getElementById('keyContainer').firstChild);
+        }
+    </script>
+</body>
+</html>
